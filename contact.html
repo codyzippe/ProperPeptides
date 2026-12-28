@@ -40,6 +40,7 @@
           <li><a href="index.html">Home</a></li>
           <li><a href="peptides.html">Peptides</a></li>
           <li><a href="coa.html">Lab Results</a></li>
+          <li><a href="wholesale.html">Wholesale</a></li>
           <li><a href="about.html">About Us</a></li>
           <li><a href="contact.html" aria-current="page">Contact</a></li>
         </ul>
@@ -68,7 +69,7 @@
         <div class="contact-grid">
           <div class="contact-card">
             <h3>Get In Touch</h3>
-            <p style="margin-top:12px"><strong>Email</strong><br><a href="mailto:properpeptide@gmail.com">properpeptide@gmail.com</a><br><a href="mailto:codyzippe1@gmail.com">codyzippe1@gmail.com</a></p>
+            <p style="margin-top:12px"><strong>Email</strong><br><a href="mailto:properpeptide@gmail.com">properpeptide@gmail.com</a></p>
             <p><strong>Hours</strong><br>Monday to Friday<br>9:00 a.m. to 6:00 p.m. (PST)</p>
             <p><strong>Manufacturer support</strong><br>thePeptide technical support<br><a href="mailto:support@thepeptide.com">support@thepeptide.com</a></p>
             <p style="font-size:.85rem">Research use only. We cannot answer questions about human use.</p>
@@ -85,6 +86,7 @@
                 </select>
               </div>
               <div class="field"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div>
+              <label class="agree"><input type="checkbox" name="agree" required><span>I confirm I am 18 or older, that I am contacting Proper Peptides for laboratory research use only, and that these products are not for human or veterinary use.</span></label>
               <button class="btn" type="submit">Send Message</button>
               <p style="font-size:.8rem;color:var(--text-dim);margin-top:12px">This opens your email app with the message ready to send.</p>
             </form>
@@ -96,8 +98,7 @@
 
   <div class="disclaimer">
     <div class="wrap">
-      <p>Our products are for research and/or investigative purposes and are not suitable for direct human consumption or consumers, nor are they intended for clinical or therapeutic use.</p>
-      <p>The statements and products listed on this website are not intended to diagnose, treat, cure, or prevent any disease. As such, they have not been evaluated or approved by the Federal Food and Drug Administration (the "FDA"). We are not a compounding pharmacy or outsourcing facility as defined under either Section 503A and 503B of the Federal Food, Drug, and Cosmetic Act.</p>
+      <p>Research use only. Not for human or veterinary consumption. These statements have not been evaluated by the FDA. This product is not intended to diagnose, treat, cure, or prevent any disease. Must be 18+.</p>
     </div>
   </div>
 
@@ -112,7 +113,7 @@
           <h4>Products</h4>
           <ul>
             <li><a href="peptides.html#glow">GLOW</a></li>
-            <li><a href="peptides.html#wolverine">Wolverine</a></li>
+            <li><a href="peptides.html#wolverine">WOLVERINE</a></li>
             <li><a href="peptides.html#nad">NAD+</a></li>
             <li><a href="peptides.html#cjc-1295-ipamorelin">CJC-1295 / Ipamorelin</a></li>
           </ul>
@@ -121,22 +122,25 @@
           <h4>Company</h4>
           <ul>
             <li><a href="coa.html">Lab Results</a></li>
+            <li><a href="wholesale.html">Wholesale</a></li>
             <li><a href="about.html">About Us</a></li>
             <li><a href="contact.html">Contact</a></li>
             <li><a href="cart.html">Cart</a></li>
+            <li><a href="terms.html">Terms of Sale</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="shipping.html">Shipping</a></li>
           </ul>
         </div>
         <div>
           <h4>Get In Touch</h4>
           <ul>
             <li><a href="mailto:properpeptide@gmail.com">properpeptide@gmail.com</a></li>
-            <li><a href="mailto:codyzippe1@gmail.com">codyzippe1@gmail.com</a></li>
             <li>Research Use Only</li>
           </ul>
         </div>
       </div>
       <div class="foot-bottom">
-        <p>&copy; 2026 Proper Peptides. All rights reserved. For research purposes only.</p>
+        <p>&copy; 2026 Proper Peptides. All rights reserved. Research use only. Must be 18+.</p>
         <p>Payments by Venmo and Cash App &bull; FedEx shipping</p>
       </div>
     </div>
@@ -149,7 +153,8 @@
     document.getElementById('contactForm').addEventListener('submit', e => {
       e.preventDefault();
       const f = e.target.elements;   // form.name would be the form's own name attribute, so go through elements
-      const body = 'From: ' + f.name.value.trim() + ' (' + f.email.value.trim() + ')\n\n' + f.message.value.trim();
+      if (!f.agree.checked) { toast('Please confirm the 18+ research use attestation before sending.'); return; }
+      const body = 'From: ' + f.name.value.trim() + ' (' + f.email.value.trim() + ')\n\n' + f.message.value.trim() + '\n\nAttestation: I am 18+ and contacting Proper Peptides for laboratory research use only. Products are not for human or veterinary use.';
       window.location.href = 'mailto:properpeptide@gmail.com?subject=' + encodeURIComponent(f.subject.value) + '&body=' + encodeURIComponent(body);
     });
   </script>

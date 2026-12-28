@@ -42,6 +42,7 @@ HEAD = '''<!DOCTYPE html>
           <li><a href="index.html"{c_home}>Home</a></li>
           <li><a href="peptides.html"{c_pep}>Peptides</a></li>
           <li><a href="coa.html"{c_coa}>Lab Results</a></li>
+          <li><a href="wholesale.html"{c_wholesale}>Wholesale</a></li>
           <li><a href="about.html"{c_about}>About Us</a></li>
           <li><a href="contact.html"{c_contact}>Contact</a></li>
         </ul>
@@ -70,8 +71,7 @@ FOOT = '''  </main>
 
   <div class="disclaimer">
     <div class="wrap">
-      <p>Our products are for research and/or investigative purposes and are not suitable for direct human consumption or consumers, nor are they intended for clinical or therapeutic use.</p>
-      <p>The statements and products listed on this website are not intended to diagnose, treat, cure, or prevent any disease. As such, they have not been evaluated or approved by the Federal Food and Drug Administration (the "FDA"). We are not a compounding pharmacy or outsourcing facility as defined under either Section 503A and 503B of the Federal Food, Drug, and Cosmetic Act.</p>
+      <p>Research use only. Not for human or veterinary consumption. These statements have not been evaluated by the FDA. This product is not intended to diagnose, treat, cure, or prevent any disease. Must be 18+.</p>
     </div>
   </div>
 
@@ -86,7 +86,7 @@ FOOT = '''  </main>
           <h4>Products</h4>
           <ul>
             <li><a href="peptides.html#glow">GLOW</a></li>
-            <li><a href="peptides.html#wolverine">Wolverine</a></li>
+            <li><a href="peptides.html#wolverine">WOLVERINE</a></li>
             <li><a href="peptides.html#nad">NAD+</a></li>
             <li><a href="peptides.html#cjc-1295-ipamorelin">CJC-1295 / Ipamorelin</a></li>
           </ul>
@@ -95,22 +95,25 @@ FOOT = '''  </main>
           <h4>Company</h4>
           <ul>
             <li><a href="coa.html">Lab Results</a></li>
+            <li><a href="wholesale.html">Wholesale</a></li>
             <li><a href="about.html">About Us</a></li>
             <li><a href="contact.html">Contact</a></li>
             <li><a href="cart.html">Cart</a></li>
+            <li><a href="terms.html">Terms of Sale</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="shipping.html">Shipping</a></li>
           </ul>
         </div>
         <div>
           <h4>Get In Touch</h4>
           <ul>
             <li><a href="mailto:properpeptide@gmail.com">properpeptide@gmail.com</a></li>
-            <li><a href="mailto:codyzippe1@gmail.com">codyzippe1@gmail.com</a></li>
             <li>Research Use Only</li>
           </ul>
         </div>
       </div>
       <div class="foot-bottom">
-        <p>&copy; 2026 Proper Peptides. All rights reserved. For research purposes only.</p>
+        <p>&copy; 2026 Proper Peptides. All rights reserved. Research use only. Must be 18+.</p>
         <p>Payments by Venmo and Cash App &bull; FedEx shipping</p>
       </div>
     </div>
@@ -139,11 +142,11 @@ def page_url(name):
     return SITE + '/' + ('' if name == 'index.html' else name[:-5])
 
 def page(name, title, desc, body, current, extra='', ticker=False, og=False, head_extra=''):
-    cur = {k: (' aria-current="page"' if k == current else '') for k in ['home','pep','coa','about','contact']}
+    cur = {k: (' aria-current="page"' if k == current else '') for k in ['home','pep','coa','wholesale','about','contact']}
     url = page_url(name)
     full_title = title if 'Proper Peptides' in title else title + ' | Proper Peptides'
     og_tags = OG.format(full_title=full_title, desc=desc, image=OG_IMAGE.replace(' ', '%20'), url=url) if og else ''
-    html = HEAD.format(full_title=full_title, desc=desc, url=url, og=og_tags, head_extra=head_extra, ticker=(TICKER if ticker else ''), c_home=cur['home'], c_pep=cur['pep'], c_coa=cur['coa'], c_about=cur['about'], c_contact=cur['contact']) + body + FOOT.format(extra=extra)
+    html = HEAD.format(full_title=full_title, desc=desc, url=url, og=og_tags, head_extra=head_extra, ticker=(TICKER if ticker else ''), c_home=cur['home'], c_pep=cur['pep'], c_coa=cur['coa'], c_wholesale=cur['wholesale'], c_about=cur['about'], c_contact=cur['contact']) + body + FOOT.format(extra=extra)
     open(name, 'w').write(html)
 
 # ---------------- HOME ----------------
@@ -218,7 +221,7 @@ pep = '''
       <div class="wrap center">
         <span class="eyebrow">thePeptide &bull; 98%+ HPLC Verified Purity &bull; Research Use Only</span>
         <h1>Our Peptides</h1>
-        <p class="sub">Four research compounds manufactured for thePeptide. Every lot is released against a manufacturer Certificate of Analysis and shipped with tracking.</p>
+        <p class="sub">Four research compounds manufactured for thePeptide. Every lot is released against a manufacturer Certificate of Analysis and shipped with tracking. $120 per box list, $108 per box at 6 or more mixed boxes, $102 per box at 12 or more.</p>
       </div>
     </section>
     <section style="padding-top:20px">
@@ -267,20 +270,119 @@ pep_extra = '''  <script>
   </script>'''
 # COA thumbnails are swapped in on hover, so fetch them up front to avoid a flash on first hover
 pep_head = ''.join('  <link rel="preload" as="image" href="assets/coa/%s-coa-thumb.jpg">\n' % i for i in ['glow', 'wolverine', 'nad', 'cjc-1295-ipamorelin'])
-page('peptides.html', 'Research Peptides | Proper Peptides', 'GLOW, Wolverine, NAD+, and CJC-1295/Ipamorelin research grade peptide reference materials. 98%+ HPLC verified purity, manufacturer COA on every lot. $120 per box. Sold for laboratory research use only.', pep, 'pep', pep_extra, head_extra=pep_head)
+# Static Product JSON-LD so crawlers see SKU, price, and availability without running JS
+pep_head += '''  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Proper Peptides research reference materials",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "item": {
+          "@type": "Product",
+          "name": "GLOW",
+          "sku": "GLW-PEP-001",
+          "mpn": "GLW-PEP-001",
+          "description": "GLOW laboratory research reference material. Strip format, 30 count, net wt 3.75 g. Composition per strip: BPC-157 300 mcg, TB-500 250 mcg, GHK-Cu 2 mg. Sold strictly for laboratory research use only. Not for human or veterinary consumption.",
+          "image": "https://thepeptide.s3.us-east-1.amazonaws.com/CJC-Front-NoShadow-01K18XRHEPZPDRJ9VEFXTVSBAV.png",
+          "brand": { "@type": "Brand", "name": "thePeptide" },
+          "offers": {
+            "@type": "Offer",
+            "url": "https://theproperpeptide.com/peptides#glow",
+            "priceCurrency": "USD",
+            "price": "120.00",
+            "availability": "https://schema.org/InStock",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": { "@type": "Organization", "name": "Proper Peptides" }
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "item": {
+          "@type": "Product",
+          "name": "WOLVERINE",
+          "sku": "WLV-PEP-003",
+          "mpn": "WLV-PEP-003",
+          "description": "WOLVERINE laboratory research reference material. Strip format, 30 count, net wt 3.75 g. Composition per strip: BPC-157 500 mcg, TB-500 500 mcg. Sold strictly for laboratory research use only. Not for human or veterinary consumption.",
+          "image": "https://thepeptide.s3.us-east-1.amazonaws.com/Wolverine-Front-NoShadow-01K18YVGAX29D769SHG2RKYG3Q.png",
+          "brand": { "@type": "Brand", "name": "thePeptide" },
+          "offers": {
+            "@type": "Offer",
+            "url": "https://theproperpeptide.com/peptides#wolverine",
+            "priceCurrency": "USD",
+            "price": "120.00",
+            "availability": "https://schema.org/InStock",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": { "@type": "Organization", "name": "Proper Peptides" }
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "item": {
+          "@type": "Product",
+          "name": "NAD+",
+          "sku": "NAD-PEP-004",
+          "mpn": "NAD-PEP-004",
+          "description": "NAD+ laboratory research reference material. Strip format, 30 count, net wt 8.55 g. Composition per strip: NAD+ 100 mg. Sold strictly for laboratory research use only. Not for human or veterinary consumption.",
+          "image": "https://thepeptide.s3.us-east-1.amazonaws.com/NAD-Front-NoShadow-01K18YXJT1HGR2CKQHD9MV0JT7.png",
+          "brand": { "@type": "Brand", "name": "thePeptide" },
+          "offers": {
+            "@type": "Offer",
+            "url": "https://theproperpeptide.com/peptides#nad",
+            "priceCurrency": "USD",
+            "price": "120.00",
+            "availability": "https://schema.org/InStock",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": { "@type": "Organization", "name": "Proper Peptides" }
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "item": {
+          "@type": "Product",
+          "name": "CJC-1295 / Ipamorelin",
+          "sku": "CJC-PEP-002",
+          "mpn": "CJC-PEP-002",
+          "description": "CJC-1295 / Ipamorelin laboratory research reference material. Strip format, 20 count, net wt 2.6 g. Composition per strip: CJC-1295 250 mcg, Ipamorelin 250 mcg. Sold strictly for laboratory research use only. Not for human or veterinary consumption.",
+          "image": "https://thepeptide.s3.us-east-1.amazonaws.com/Glow-Front-NoShadow%201%20(1)-01K18YQWGPQRKRYGZXY7K4QFFC.png",
+          "brand": { "@type": "Brand", "name": "thePeptide" },
+          "offers": {
+            "@type": "Offer",
+            "url": "https://theproperpeptide.com/peptides#cjc-1295-ipamorelin",
+            "priceCurrency": "USD",
+            "price": "120.00",
+            "availability": "https://schema.org/InStock",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": { "@type": "Organization", "name": "Proper Peptides" }
+          }
+        }
+      }
+    ]
+  }
+  </script>
+'''
+page('peptides.html', 'Research Peptides | Proper Peptides', 'GLOW, WOLVERINE, NAD+, and CJC-1295/Ipamorelin research grade peptide reference materials. 98%+ HPLC verified purity, manufacturer Certificate of Analysis on every lot. $120 per box. Sold for laboratory research use only.', pep, 'pep', pep_extra, head_extra=pep_head)
 
 # ---------------- COA / LAB RESULTS ----------------
 coa = '''
     <section class="page-hero">
       <div class="wrap center">
-        <span class="eyebrow">Lab Tested &bull; Research Use Only</span>
+        <span class="eyebrow">Manufacturer Certificate of Analysis &bull; Research Use Only</span>
         <h1>Certificates of Analysis</h1>
-        <p class="sub">Every lot ships with a Certificate of Analysis. Click any certificate to view it full size.</p>
+        <p class="sub">Every lot ships with a manufacturer Certificate of Analysis. Click any certificate to view it full size.</p>
       </div>
     </section>
     <section style="padding-top:20px">
       <div class="wrap">
-        <p class="coa-intro">Each certificate is prepared by thePeptide's Quality Director and approved by the Account Manager for that lot. It covers identity and purity of the actives by HPLC (not less than 98%), heavy metals (arsenic, cadmium, mercury, lead) per USP 233, and microbial testing (total aerobic count, coliforms, E. coli, Salmonella, Staphylococcus, yeast and mold) per USP 2021 and 2022. Lot number, part number, manufacturing date, and best by date are printed on each certificate.</p>
+        <p class="coa-intro">Each manufacturer Certificate of Analysis is prepared by thePeptide's Quality Director and approved by the Account Manager for that lot. It covers identity and purity of the actives by HPLC (not less than 98%), heavy metals (arsenic, cadmium, mercury, lead) per USP 233, and microbial testing (total aerobic count, coliforms, E. coli, Salmonella, Staphylococcus, yeast and mold) per USP 2021 and 2022. Lot number, part number, manufacturing date, and best by date are printed on each certificate.</p>
         <div class="coa-grid" id="coaGrid"></div>
       </div>
     </section>
@@ -364,14 +466,14 @@ about = '''
             <div class="owner-cards">
               <div class="card">
                 <h4>Business email</h4>
-                <p><a href="mailto:codyzippe1@gmail.com">codyzippe1@gmail.com</a></p>
+                <p><a href="mailto:properpeptide@gmail.com">properpeptide@gmail.com</a></p>
               </div>
               <div class="card">
                 <h4>Business inquiries</h4>
-                <p>Reach out to Cody personally for business inquiries, large bulk orders, wholesale, and partnerships.</p>
+                <p>Email us for business inquiries, large bulk orders, wholesale, and partnerships. See the <a href="wholesale.html">wholesale page</a> for reseller pricing.</p>
               </div>
             </div>
-            <a class="btn" href="mailto:codyzippe1@gmail.com">Email Cody <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></a>
+            <a class="btn" href="mailto:properpeptide@gmail.com">Email Proper Peptides <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></a>
           </div>
         </div>
       </div>
@@ -401,7 +503,7 @@ contact = '''
         <div class="contact-grid">
           <div class="contact-card">
             <h3>Get In Touch</h3>
-            <p style="margin-top:12px"><strong>Email</strong><br><a href="mailto:properpeptide@gmail.com">properpeptide@gmail.com</a><br><a href="mailto:codyzippe1@gmail.com">codyzippe1@gmail.com</a></p>
+            <p style="margin-top:12px"><strong>Email</strong><br><a href="mailto:properpeptide@gmail.com">properpeptide@gmail.com</a></p>
             <p><strong>Hours</strong><br>Monday to Friday<br>9:00 a.m. to 6:00 p.m. (PST)</p>
             <p><strong>Manufacturer support</strong><br>thePeptide technical support<br><a href="mailto:support@thepeptide.com">support@thepeptide.com</a></p>
             <p style="font-size:.85rem">Research use only. We cannot answer questions about human use.</p>
@@ -418,6 +520,7 @@ contact = '''
                 </select>
               </div>
               <div class="field"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div>
+              <label class="agree"><input type="checkbox" name="agree" required><span>I confirm I am 18 or older, that I am contacting Proper Peptides for laboratory research use only, and that these products are not for human or veterinary use.</span></label>
               <button class="btn" type="submit">Send Message</button>
               <p style="font-size:.8rem;color:var(--text-dim);margin-top:12px">This opens your email app with the message ready to send.</p>
             </form>
@@ -431,7 +534,8 @@ contact_extra = '''  <script>
     document.getElementById('contactForm').addEventListener('submit', e => {
       e.preventDefault();
       const f = e.target.elements;   // form.name would be the form's own name attribute, so go through elements
-      const body = 'From: ' + f.name.value.trim() + ' (' + f.email.value.trim() + ')\\n\\n' + f.message.value.trim();
+      if (!f.agree.checked) { toast('Please confirm the 18+ research use attestation before sending.'); return; }
+      const body = 'From: ' + f.name.value.trim() + ' (' + f.email.value.trim() + ')\\n\\n' + f.message.value.trim() + '\\n\\nAttestation: I am 18+ and contacting Proper Peptides for laboratory research use only. Products are not for human or veterinary use.';
       window.location.href = 'mailto:properpeptide@gmail.com?subject=' + encodeURIComponent(f.subject.value) + '&body=' + encodeURIComponent(body);
     });
   </script>'''
@@ -444,7 +548,6 @@ cart = '''
     </section>
     <section style="padding-top:10px">
       <div class="wrap">
-        <div class="cart-timer-banner" id="cartTimerBanner" role="status" hidden></div>
         <ol class="steps" id="steps" aria-label="Checkout progress">
           <li class="active"><span class="n">1</span><span class="l">Cart</span></li>
           <li><span class="n">2</span><span class="l">Shipping</span></li>
@@ -454,7 +557,7 @@ cart = '''
 
         <div class="empty" id="emptyCart" hidden>
           <h3>Your cart is empty</h3>
-          <p style="margin:10px 0 20px">Browse the four thePeptide research blends. $120 per box, free FedEx shipping on 6 or more.</p>
+          <p style="margin:10px 0 20px">Browse the four thePeptide research blends. $120 per box list, $108 at 6 or more mixed boxes, $102 at 12 or more. Free FedEx shipping on 6 or more.</p>
           <a class="btn" href="peptides.html">Shop Peptides</a>
         </div>
 
@@ -462,8 +565,10 @@ cart = '''
           <div class="step-panels">
 
             <div class="step-panel" id="step1">
+              <div class="tier-banner" id="tierBanner"></div>
               <div class="ship-banner" id="shipBanner"></div>
               <div class="cart-list" id="cartList"></div>
+              <label class="agree cart-attest" id="cartAttestWrap"><input type="checkbox" id="cartAttest"><span>I confirm I am 18 or older, that I am purchasing for laboratory research use only, and that these products are not for human or veterinary use.</span></label>
             </div>
 
             <div class="step-panel" id="step2" hidden>
@@ -506,7 +611,7 @@ cart = '''
             <div class="line"><span>Shipping</span><span id="sumShip">Select at checkout</span></div>
             <div class="line total"><span>Total</span><span id="sumTotal">$0.00</span></div>
             <div class="actions" id="sumActions"></div>
-            <p class="note">Free FedEx shipping on 6 or more boxes. Pay with Venmo or Cash App.</p>
+            <p class="note">Volume pricing applies automatically when SKUs are mixed: $108/box at 6+, $102/box at 12+. Free FedEx shipping on 6 or more boxes. Pay with Venmo or Cash App.</p>
           </aside>
         </div>
       </div>
@@ -514,7 +619,7 @@ cart = '''
 '''
 cart_extra = r'''  <script>
     // ---------- Checkout state (survives a reload within the tab) ----------
-    const FRESH = () => ({ step: 1, shipId: STORE.shipping[0].id, pay: 'venmo', info: {}, orderNo: null, order: null, sent: false });
+    const FRESH = () => ({ step: 1, shipId: STORE.shipping[0].id, pay: 'venmo', info: {}, orderNo: null, order: null, sent: false, attest: false });
     const CK = {
       key: 'pp_checkout',
       state: FRESH(),
@@ -534,9 +639,10 @@ cart_extra = r'''  <script>
       if (S.step === 4 && S.order) return S.order;
       const items = Cart.items();
       const boxes = items.reduce((n, i) => n + i.qty, 0);
+      const unit = unitPriceForBoxes(boxes);
       const subtotal = items.reduce((n, i) => n + i.price * i.qty, 0);
       const shipping = S.step >= 2 ? shippingFor(S.shipId, boxes) : null;
-      return { items, boxes, subtotal, shipping, total: subtotal + (shipping || 0) };
+      return { items, boxes, unit, subtotal, shipping, total: subtotal + (shipping || 0) };
     }
 
     // Snapshot of everything the owner needs, taken when the customer reaches Payment
@@ -554,7 +660,19 @@ cart_extra = r'''  <script>
       };
     }
 
-    function goto(step) { S.step = step; CK.save(); Cart.tick(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function attested() { const box = $('cartAttest'); return !!(box && box.checked) || !!S.attest; }
+    function requireAttest() {
+      const wrap = $('cartAttestWrap'); const box = $('cartAttest');
+      if (attested()) { if (wrap) wrap.classList.remove('invalid'); return true; }
+      if (wrap) wrap.classList.add('invalid');
+      if (box) box.focus();
+      toast('Please confirm the 18+ research use attestation before checkout.');
+      return false;
+    }
+    function goto(step) {
+      if (step === 2 && S.step === 1 && !requireAttest()) return;
+      S.step = step; CK.save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     // ---------- Order emails (api/order.js) ----------
     function apiPayload(o, status) {
@@ -618,6 +736,13 @@ cart_extra = r'''  <script>
     function renderCart() {
       const t = totals(); const need = STORE.freeShipQty - t.boxes;
       const unlocked = need <= 0;
+      const nextTier = t.boxes >= 12 ? null : t.boxes >= 6 ? { need: 12 - t.boxes, price: 102 } : { need: 6 - t.boxes, price: 108 };
+      $('tierBanner').className = 'tier-banner' + (t.unit < STORE.listPrice ? ' unlocked' : '');
+      $('tierBanner').innerHTML = nextTier
+        ? `<div class="txt"><span>${money(t.unit)} per box applied</span><small>${t.boxes} mixed box${t.boxes === 1 ? '' : 'es'}</small></div>
+           <p>Add ${nextTier.need} more box${nextTier.need === 1 ? '' : 'es'} of any SKU for ${money(nextTier.price)} per box. List price is ${money(STORE.listPrice)} per box.</p>`
+        : `<div class="txt"><span>${money(t.unit)} per box applied</span><small>${t.boxes} mixed boxes</small></div>
+           <p>The 12+ mixed-SKU volume tier is applied to every box in this cart.</p>`;
       $('shipBanner').className = 'ship-banner' + (unlocked ? ' unlocked' : '');
       $('shipBanner').innerHTML = `
         <div class="txt"><span>${unlocked ? "You've unlocked free FedEx shipping" : `Add ${need} more box${need === 1 ? '' : 'es'} for free FedEx shipping`}</span><small>${t.boxes} of ${STORE.freeShipQty} boxes</small></div>
@@ -627,13 +752,15 @@ cart_extra = r'''  <script>
           <div class="thumb"><img src="${i.image}" alt="${i.name}"></div>
           <div>
             <h3>${i.name} <span style="font-weight:500;color:var(--text-dim);font-size:.85rem">${i.subtitle}</span></h3>
-            <div class="meta">${i.count} &bull; ${money(i.price)} per box</div>
+            <div class="meta">${i.count} &bull; ${i.listPrice && i.listPrice !== i.price ? `<span class="was">${money(i.listPrice)}</span>` : ''}${money(i.price)} per box</div>
             <div class="qty"><button type="button" data-q="${i.id}" data-d="-1" aria-label="Decrease quantity">&minus;</button><span>${i.qty}</span><button type="button" data-q="${i.id}" data-d="1" aria-label="Increase quantity">+</button></div>
             <button type="button" class="remove" data-rm="${i.id}">Remove</button>
             <a class="coa-link-sm" href="${i.coa}" data-coa="${i.id}">COA</a>
           </div>
           <div class="price">${money(i.price * i.qty)}</div>
         </div>`).join('');
+      const attest = $('cartAttest');
+      if (attest) attest.checked = !!S.attest;
     }
 
     function renderShipping() {
@@ -683,7 +810,7 @@ cart_extra = r'''  <script>
 
     function renderSummary(t) {
       $('sumItems').innerHTML = t.items.map(i => `<li><span>${i.name} &times; ${i.qty}</span><span>${money(i.price * i.qty)}</span></li>`).join('');
-      $('sumSubLabel').textContent = `Subtotal (${t.boxes} box${t.boxes === 1 ? '' : 'es'})`;
+      $('sumSubLabel').textContent = `Subtotal (${t.boxes} box${t.boxes === 1 ? '' : 'es'}${t.unit ? ' at ' + money(t.unit) : ''})`;
       $('sumSub').textContent = money(t.subtotal);
       $('sumShip').textContent = t.shipping == null ? 'Select at checkout' : t.shipping === 0 ? 'FREE' : money(t.shipping);
       $('sumShip').classList.toggle('free', t.shipping === 0);
@@ -713,14 +840,18 @@ cart_extra = r'''  <script>
     });
     $('shipForm').addEventListener('submit', e => {
       e.preventDefault();
+      if (!S.attest) { toast('Please confirm the 18+ research use attestation on the cart step before submitting.'); return; }
+      if (!e.target.elements.agree.checked) { toast('Please confirm the 18+ research use attestation before submitting.'); return; }
       const d = new FormData(e.target);
       ['name', 'email', 'phone', 'street', 'city', 'state', 'zip'].forEach(k => S.info[k] = String(d.get(k) || '').trim());
       S.shipId = d.get('ship'); S.pay = d.get('pay'); CK.save();
       placeOrder();
     });
 
-    // Reservation timer ran out: the cart is already empty, show the empty state
-    document.addEventListener('cart:expired', () => { if (S.step < 4) render(); });
+    $('cartAttest').addEventListener('change', e => {
+      S.attest = e.target.checked; CK.save();
+      $('cartAttestWrap').classList.toggle('invalid', !S.attest);
+    });
 
     // ---------- Boot ----------
     CK.load();
@@ -728,8 +859,141 @@ cart_extra = r'''  <script>
     render();
   </script>'''
 page('cart.html', 'Cart', 'Your Proper Peptides cart and checkout. Pay with Venmo or Cash App, free FedEx shipping on 6 or more boxes.', cart, '', cart_extra)
+
+# ---------------- WHOLESALE ----------------
+wholesale = '''
+    <section class="page-hero">
+      <div class="wrap center">
+        <span class="eyebrow">B2B &bull; RUO reseller and distributor &bull; Research Use Only</span>
+        <h1>Wholesale</h1>
+        <p class="sub">thePeptide strip-format reference materials for qualified resellers, distributors, laboratories, and institutions. SKUs can be mixed. Sold strictly for laboratory research use only.</p>
+      </div>
+    </section>
+    <section style="padding-top:10px">
+      <div class="wrap">
+        <div class="wholesale-grid">
+          <div class="wholesale-card">
+            <h3>$70 per box wholesale pricing</h3>
+            <p>Reseller and distributor pricing is $70 per box. Mix GLOW, WOLVERINE, NAD+, and CJC-1295 / Ipamorelin SKUs on the same wholesale order.</p>
+          </div>
+          <div class="wholesale-card">
+            <h3>Free FedEx shipping on 6+ boxes</h3>
+            <p>Wholesale orders of 6 or more boxes ship free by FedEx Ground, FedEx 2Day, or FedEx Overnight.</p>
+          </div>
+          <div class="wholesale-card">
+            <h3>Net 30 and purchase orders</h3>
+            <p>Net 30 terms and institutional purchase orders are available on request for qualified accounts.</p>
+          </div>
+          <div class="wholesale-card">
+            <h3>Manufacturer Certificate of Analysis</h3>
+            <p>Every lot ships with a manufacturer Certificate of Analysis covering HPLC purity (not less than 98%), heavy metals per USP 233, and microbials per USP 2021 and 2022.</p>
+          </div>
+        </div>
+
+        <table class="sku-table">
+          <thead>
+            <tr><th>SKU name</th><th>SKU</th><th>Format</th><th>Wholesale</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GLOW</td><td>GLW-PEP-001</td><td>30 count strips, net wt 3.75 g</td><td>$70 / box</td></tr>
+            <tr><td>WOLVERINE</td><td>WLV-PEP-003</td><td>30 count strips, net wt 3.75 g</td><td>$70 / box</td></tr>
+            <tr><td>NAD+</td><td>NAD-PEP-004</td><td>30 count strips, net wt 8.55 g</td><td>$70 / box</td></tr>
+            <tr><td>CJC-1295 / Ipamorelin</td><td>CJC-PEP-002</td><td>20 count strips, net wt 2.6 g</td><td>$70 / box</td></tr>
+          </tbody>
+        </table>
+
+        <div class="inquiry" id="inquiry">
+          <h2>Wholesale inquiry</h2>
+          <p>Email <a href="mailto:properpeptide@gmail.com">properpeptide@gmail.com</a> with your organization, requested SKUs and quantities, and whether you need Net 30 or a purchase order. You can also use the contact form.</p>
+          <div class="hero-actions">
+            <a class="btn" href="mailto:properpeptide@gmail.com?subject=Wholesale%20inquiry">Email wholesale inquiry</a>
+            <a class="btn outline" href="contact.html">Contact form</a>
+          </div>
+        </div>
+      </div>
+    </section>
+'''
+page('wholesale.html', 'Wholesale', 'B2B wholesale and reseller pricing for thePeptide strip-format research reference materials. $70 per box, mixed SKUs, free FedEx shipping on 6 or more boxes. Research use only.', wholesale, 'wholesale')
+
+# ---------------- TERMS ----------------
+terms = '''
+    <section class="page-hero">
+      <div class="wrap"><h1>Terms of Sale</h1></div>
+    </section>
+    <section style="padding-top:10px">
+      <div class="wrap policy">
+        <p>These Terms of Sale apply to purchases from Proper Peptides at theproperpeptide.com. By placing an order you agree to these terms.</p>
+        <h2>Research use only</h2>
+        <p>All products sold by Proper Peptides are chemical reference materials for laboratory research use only. They are not for human or veterinary consumption. They are not drugs, foods, cosmetics, or dietary supplements. They are not intended to diagnose, treat, cure, or prevent any disease.</p>
+        <h2>Age requirement</h2>
+        <p>You must be 18 years of age or older to browse this site, submit an inquiry, or place an order. By purchasing you attest that you are 18 or older and that you are buying for laboratory research use only.</p>
+        <h2>No human or veterinary use</h2>
+        <p>You agree that you will not administer, consume, or otherwise use these products in humans or animals, and that you will not resell them for human or veterinary use. Proper Peptides may refuse or cancel any order that appears intended for those uses.</p>
+        <h2>Orders and payment</h2>
+        <p>Retail orders are placed through the cart and paid by Venmo or Cash App. An order is accepted when payment is confirmed. Prices, volume tiers, and shipping charges are shown at checkout. Wholesale pricing, Net 30, and institutional purchase orders are available on request through <a href="wholesale.html">/wholesale</a>.</p>
+        <h2>Product documentation</h2>
+        <p>Each lot is released against a manufacturer Certificate of Analysis. Specifications and lot documents are published on the Lab Results page.</p>
+        <h2>Limitation</h2>
+        <p>These statements have not been evaluated by the FDA. This product is not intended to diagnose, treat, cure, or prevent any disease. Must be 18+.</p>
+        <p>Questions: <a href="mailto:properpeptide@gmail.com">properpeptide@gmail.com</a> or <a href="contact.html">Contact</a>.</p>
+      </div>
+    </section>
+'''
+page('terms.html', 'Terms of Sale', 'Proper Peptides Terms of Sale. Strictly research use only. Buyers must be 18 or older. Not for human or veterinary use.', terms, '')
+
+# ---------------- PRIVACY ----------------
+privacy = '''
+    <section class="page-hero">
+      <div class="wrap"><h1>Privacy Policy</h1></div>
+    </section>
+    <section style="padding-top:10px">
+      <div class="wrap policy">
+        <p>This Privacy Policy describes how Proper Peptides handles information collected through theproperpeptide.com.</p>
+        <h2>Information we collect</h2>
+        <p>When you place an order we collect the name, email, phone number, and shipping address you submit, plus the items, shipping method, payment method, and order totals. When you use the contact form, your email app sends the name, email, subject, and message you enter to properpeptide@gmail.com.</p>
+        <h2>How we use information</h2>
+        <p>We use order information to confirm payment, fulfill and ship the order, send order emails, and respond to questions. We do not sell personal information.</p>
+        <h2>Cart and site storage</h2>
+        <p>The cart is stored in your browser localStorage so items remain available across pages. Age-gate confirmation is also stored in localStorage. Checkout progress for the current tab is stored in sessionStorage.</p>
+        <h2>Service providers</h2>
+        <p>Order emails are sent through Resend. The site is hosted on Vercel. Payment is completed in Venmo or Cash App under those services' own terms. Shipping is handled by FedEx.</p>
+        <h2>Retention</h2>
+        <p>We keep order records as needed to fulfill orders, handle inquiries, and meet record-keeping needs. Cart contents in your browser expire after 14 days of inactivity or when you clear site data.</p>
+        <h2>Contact</h2>
+        <p>Privacy questions: <a href="mailto:properpeptide@gmail.com">properpeptide@gmail.com</a>.</p>
+      </div>
+    </section>
+'''
+page('privacy.html', 'Privacy Policy', 'Proper Peptides Privacy Policy. How order, contact, and cart information is collected and used.', privacy, '')
+
+# ---------------- SHIPPING ----------------
+shipping = '''
+    <section class="page-hero">
+      <div class="wrap"><h1>Shipping</h1></div>
+    </section>
+    <section style="padding-top:10px">
+      <div class="wrap policy">
+        <p>Proper Peptides ships retail and wholesale orders with FedEx. Choose a method at checkout.</p>
+        <h2>Retail shipping rates</h2>
+        <ul>
+          <li>FedEx Ground: $15 (3 to 5 business days)</li>
+          <li>FedEx 2Day: $25 (2 business days)</li>
+          <li>FedEx Overnight: $50 (next business day)</li>
+        </ul>
+        <h2>Free FedEx shipping at 6+ boxes</h2>
+        <p>Shipping is free on FedEx Ground, FedEx 2Day, or FedEx Overnight when the order contains 6 or more boxes. Box counts from mixed SKUs are combined.</p>
+        <h2>Wholesale shipping</h2>
+        <p>Wholesale orders of 6 or more boxes also ship free by FedEx Ground, FedEx 2Day, or FedEx Overnight. See <a href="wholesale.html">Wholesale</a> for reseller pricing and inquiry details.</p>
+        <h2>Fulfillment</h2>
+        <p>Orders ship after payment is confirmed. Tracking is emailed when the shipment is created. Store products in a cool dry place and follow the handling notes on the manufacturer Certificate of Analysis.</p>
+        <p>Questions: <a href="mailto:properpeptide@gmail.com">properpeptide@gmail.com</a> or <a href="contact.html">Contact</a>.</p>
+      </div>
+    </section>
+'''
+page('shipping.html', 'Shipping', 'FedEx shipping for Proper Peptides: Ground $15, 2Day $25, Overnight $50. Free FedEx shipping on 6 or more boxes.', shipping, '')
+
 # ---------------- SEO files ----------------
-PAGES = ['index.html', 'peptides.html', 'coa.html', 'about.html', 'contact.html', 'cart.html']
+PAGES = ['index.html', 'peptides.html', 'coa.html', 'wholesale.html', 'about.html', 'contact.html', 'cart.html', 'terms.html', 'privacy.html', 'shipping.html']
 open('robots.txt', 'w').write('User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n')
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join('  <url><loc>' + page_url(n) + '</loc></url>\n' for n in PAGES) + '</urlset>\n')

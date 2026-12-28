@@ -7,14 +7,29 @@
 const STORE = {
   venmoUser: "theproperpeptides",                 // https://www.venmo.com/u/theproperpeptides
   cashTag: "theproperpeptides",                   // https://cash.app/$theproperpeptides
-  ownerEmails: ["properpeptide@gmail.com", "codyzippe1@gmail.com"], // display only; orders are emailed by api/order.js
+  ownerEmails: ["properpeptide@gmail.com"],        // display only; orders are emailed by api/order.js
+  listPrice: 120,                                 // retail list price per box
+  // Retail volume tiers apply to the mixed-SKU box count in the cart
+  volumeTiers: [
+    { min: 12, price: 102 },
+    { min: 6,  price: 108 },
+    { min: 1,  price: 120 }
+  ],
   freeShipQty: 6,                                 // boxes needed for free FedEx shipping
+  cartTtlMs: 14 * 24 * 60 * 60 * 1000,            // keep the cart for 14 days after the last change
   shipping: [
     { id: "ground",    name: "FedEx Ground",    price: 15, eta: "3 to 5 business days" },
     { id: "2day",      name: "FedEx 2Day",      price: 25, eta: "2 business days" },
     { id: "overnight", name: "FedEx Overnight", price: 50, eta: "Next business day" }
   ]
 };
+
+// Unit price for a mixed-SKU box count: $120 list, $108 at 6+, $102 at 12+
+function unitPriceForBoxes(qty) {
+  const n = Number(qty) || 0;
+  const tier = STORE.volumeTiers.find(t => n >= t.min);
+  return tier ? tier.price : STORE.listPrice;
+}
 
 // Shipping cost for a method id and box count (free at STORE.freeShipQty or more)
 function shippingFor(methodId, qty) {
@@ -82,24 +97,47 @@ function toast(msg, ms = 2200) {
 }
 
 // ---------- Cart ----------
-// Items live in localStorage under pp_cart. A 5 minute reservation timer (pp_cart_started)
-// starts when the first item lands in an empty cart, is untouched by later adds/removes,
-// clears with the cart, pauses once the customer reaches the payment step, and empties
-// the cart when it runs out.
+// Items live in localStorage under pp_cart. A companion timestamp (pp_cart_updated)
+// is refreshed on every change. Carts older than STORE.cartTtlMs are cleared on the
+// next read. There is no short session timer.
 const Cart = {
   key: 'pp_cart',
-  timerKey: 'pp_cart_started',
-  ttl: 5 * 60 * 1000,
-  get() { try { return JSON.parse(localStorage.getItem(this.key)) || {}; } catch { return {}; } },
-  save(c) { localStorage.setItem(this.key, JSON.stringify(c)); this.syncTimer(); this.badge(); this.tick(); },
+  updatedKey: 'pp_cart_updated',
+  legacyTimerKey: 'pp_cart_started',
+  ttl: STORE.cartTtlMs,
+  readRaw() { try { return JSON.parse(localStorage.getItem(this.key)) || {}; } catch { return {}; } },
+  expireIfStale() {
+    try { localStorage.removeItem(this.legacyTimerKey); } catch (e) {}
+    const raw = this.readRaw();
+    if (!Object.keys(raw).length) { localStorage.removeItem(this.updatedKey); return; }
+    const updated = Number(localStorage.getItem(this.updatedKey));
+    if (!updated) { localStorage.setItem(this.updatedKey, String(Date.now())); return; }
+    if (Date.now() - updated > this.ttl) {
+      localStorage.removeItem(this.key);
+      localStorage.removeItem(this.updatedKey);
+    }
+  },
+  get() { this.expireIfStale(); return this.readRaw(); },
+  save(c) {
+    localStorage.setItem(this.key, JSON.stringify(c));
+    if (Object.keys(c).length) localStorage.setItem(this.updatedKey, String(Date.now()));
+    else localStorage.removeItem(this.updatedKey);
+    this.badge();
+  },
   add(id, qty = 1) { const c = this.get(); c[id] = (c[id] || 0) + qty; this.save(c); },
   set(id, qty) { const c = this.get(); if (qty <= 0) delete c[id]; else c[id] = qty; this.save(c); },
   remove(id) { const c = this.get(); delete c[id]; this.save(c); },
-  clear() { localStorage.removeItem(this.key); localStorage.removeItem(this.timerKey); this.badge(); this.tick(); },
+  clear() { localStorage.removeItem(this.key); localStorage.removeItem(this.updatedKey); localStorage.removeItem(this.legacyTimerKey); this.badge(); },
   count() { return Object.values(this.get()).reduce((a, b) => a + b, 0); },
+  unitPrice() { return unitPriceForBoxes(this.count()); },
   items() {
     const c = this.get();
-    return Object.keys(c).map(id => ({ ...PRODUCTS.find(p => p.id === id), qty: c[id] })).filter(i => i.id);
+    const unit = unitPriceForBoxes(Object.values(c).reduce((a, b) => a + b, 0));
+    return Object.keys(c).map(id => {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return null;
+      return { ...p, qty: c[id], listPrice: p.price, price: unit };
+    }).filter(Boolean);
   },
   subtotal() { return this.items().reduce((s, i) => s + i.price * i.qty, 0); },
   badge() {
@@ -108,56 +146,8 @@ const Cart = {
       el.textContent = n;
       el.style.display = n ? 'grid' : 'none';
     });
-  },
-
-  // ---- Reservation countdown ----
-  startedAt() { const t = Number(localStorage.getItem(this.timerKey)); return t > 0 ? t : null; },
-  remaining() { const t = this.startedAt(); return t ? Math.max(0, t + this.ttl - Date.now()) : null; },
-  // Payment step or later in this tab: the customer is already checking out
-  checkingOut() { try { return ((JSON.parse(sessionStorage.getItem('pp_checkout')) || {}).step || 1) >= 3; } catch { return false; } },
-  // Start on the first item, clear when empty, never reset while running
-  syncTimer() {
-    if (!this.count()) localStorage.removeItem(this.timerKey);
-    else if (!this.startedAt()) localStorage.setItem(this.timerKey, String(Date.now()));
-  },
-  tick() {
-    if (this.checkingOut()) { localStorage.removeItem(this.timerKey); this.renderTimer(null); return; }
-    this.syncTimer();
-    const ms = this.remaining();
-    if (ms === 0) { this.expire(); return; }
-    this.renderTimer(ms);
-  },
-  expire() {
-    localStorage.removeItem(this.key); localStorage.removeItem(this.timerKey);
-    this.badge(); this.renderTimer(null);
-    toast('Your cart expired and was cleared. Add your items again to keep shopping.', 5000);
-    document.dispatchEvent(new CustomEvent('cart:expired'));
-  },
-  fmt(ms) { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
-  renderTimer(ms) {
-    const urgent = ms != null && ms < 60000;
-    // header badge next to the cart icon
-    let b = document.querySelector('.cart-timer');
-    if (ms == null) { if (b) b.remove(); }
-    else {
-      if (!b) {
-        const cartBtn = document.querySelector('.cart-btn');
-        if (cartBtn) { b = document.createElement('a'); b.className = 'cart-timer'; b.href = 'cart.html'; cartBtn.parentNode.insertBefore(b, cartBtn); }
-      }
-      if (b) { b.innerHTML = '<span>Cart reserved for</span> <b>' + this.fmt(ms) + '</b>'; b.classList.toggle('urgent', urgent); }
-    }
-    // full width banner on the cart page
-    const ban = document.getElementById('cartTimerBanner');
-    if (!ban) return;
-    ban.hidden = ms == null;
-    if (ms == null) return;
-    ban.classList.toggle('urgent', urgent);
-    ban.innerHTML = urgent
-      ? '<strong>Cart expires in ' + this.fmt(ms) + '</strong><span>Check out now to keep your items.</span>'
-      : '<strong>Cart reserved for ' + this.fmt(ms) + '</strong><span>Check out before the timer ends to keep your items.</span>';
   }
 };
-setInterval(() => Cart.tick(), 1000);
 
 function money(n) { return '$' + Number(n).toFixed(2); }
 
@@ -172,7 +162,7 @@ document.addEventListener('click', e => {
   toast(p.name + ' added to cart');
 });
 
-document.addEventListener('DOMContentLoaded', () => { Cart.badge(); Cart.tick(); });
+document.addEventListener('DOMContentLoaded', () => { Cart.badge(); });
 
 // ---------- Lightbox (Certificate of Analysis viewer) ----------
 // Any element with data-coa="productId" opens that product's certificate.
