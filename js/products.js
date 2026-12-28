@@ -60,7 +60,7 @@ const PRODUCTS = [
     coa: "assets/coa/nad-coa.jpg",
     coaThumb: "assets/coa/nad-coa-thumb.jpg",
     lot: "L1193", part: "ST00243", mfg: "09/2025", bestBy: "09/2027",
-    short: "Nicotinamide adenine dinucleotide (NAD+), a naturally occurring coenzyme, supplied as 30 count strips, net wt 8.55 g. Sold for laboratory research use only.",
+    short: "Nicotinamide adenine dinucleotide (NAD+), supplied as 30 count strips, net wt 8.55 g. Sold for laboratory research use only.",
     sections: [
       { h: "Composition", p: "Per strip:", li: ["NAD+ 100 mg"] },
       { h: "Specifications", p: "", li: ["Form: strip", "Count: 30", "Net weight: 8.55 g", "Storage: store in a cool dry place; avoid moisture, direct sunlight, and excessive heat"] },
